@@ -16,14 +16,12 @@ function normalizeStringArray(value) {
           }
 
           if (typeof item === "object") {
-            return Object.values(item)
-              .filter(Boolean)
-              .join(", ");
+            return Object.values(item).filter(Boolean).join(", ");
           }
 
           return String(item).trim();
         })
-        .filter(Boolean)
+        .filter(Boolean),
     ),
   ];
 }
@@ -32,9 +30,11 @@ export async function addCVDetails(req, res) {
   try {
     const { email } = req.body;
 
-    if (!email) {
+    const tokenUserEmail = req.user?.email;
+
+    if (!email || email !== tokenUserEmail) {
       return res.status(400).json({
-        message: "Email is required.",
+        message: "Email is required and must match the authenticated user.",
       });
     }
 
@@ -70,21 +70,13 @@ export async function addCVDetails(req, res) {
 
       skills: normalizeStringArray(extracted.skills),
 
-      certificates: normalizeStringArray(
-        extracted.certificates
-      ),
+      certificates: normalizeStringArray(extracted.certificates),
 
-      education: normalizeStringArray(
-        extracted.education
-      ),
+      education: normalizeStringArray(extracted.education),
 
-      projects: normalizeStringArray(
-        extracted.projects
-      ),
+      projects: normalizeStringArray(extracted.projects),
 
-      experience: normalizeStringArray(
-        extracted.experience
-      ),
+      experience: normalizeStringArray(extracted.experience),
     };
 
     // Update existing CV or create a new one
@@ -97,7 +89,7 @@ export async function addCVDetails(req, res) {
         new: true,
         upsert: true,
         runValidators: true,
-      }
+      },
     );
 
     return res.status(200).json({
